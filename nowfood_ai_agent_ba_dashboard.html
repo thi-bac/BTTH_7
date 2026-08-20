@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NowFood AI Agent BA Dashboard - Mùa Mưa Bão 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nowred: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#ee2c4a',
+                            600: '#d91b38',
+                            700: '#b9122c'
+                        },
+                        nowdark: '#0f172a'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #ee2c4a;
+            color: #ee2c4a;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col custom-scrollbar">
+
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand & Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-nowred-500 text-white p-2.5 rounded-xl shadow-lg flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-showers-heavy text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-black text-xl tracking-tight text-white">NowFood</span>
+                            <span class="bg-nowred-500/30 text-nowred-100 text-xs px-2 py-0.5 rounded-full border border-nowred-500/50">BA Portal</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Thẩm định AI Agent & Quy tắc Luân chuyển Đơn Mùa Mưa Bão 2026</p>
+                    </div>
+                </div>
+
+                <!-- Status Badges & Quick Action -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center space-x-2">
+                        <span class="relative flex h-2.5 w-2.5">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                        </span>
+                        <span class="text-xs font-medium text-slate-300">Hủy đơn: <strong class="text-rose-400">35.2%</strong> (11h-13h)</span>
+                    </div>
+                    <button onclick="showToast('Đã đồng bộ dữ liệu hệ thống RAG mới nhất!', 'success')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> RAG Sync
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-slate-900 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto custom-scrollbar">
+                <nav class="flex space-x-8 text-sm font-medium whitespace-nowrap">
+                    <button onclick="switchTab('tab-overview')" id="btn-tab-overview" class="tab-btn py-3 px-1 text-slate-400 hover:text-slate-200 transition active">
+                        <i class="fa-solid fa-chart-pie mr-1.5"></i> 1. Tam Giác Xung Đột
+                    </button>
+                    <button onclick="switchTab('tab-task1')" id="btn-tab-task1" class="tab-btn py-3 px-1 text-slate-400 hover:text-slate-200 transition">
+                        <i class="fa-solid fa-terminal mr-1.5"></i> Task 1: Prompt Engineering
+                    </button>
+                    <button onclick="switchTab('tab-task2')" id="btn-tab-task2" class="tab-btn py-3 px-1 text-slate-400 hover:text-slate-200 transition">
+                        <i class="fa-solid fa-database mr-1.5"></i> Task 2: Tri Thức RAG
+                    </button>
+                    <button onclick="switchTab('tab-task3')" id="btn-tab-task3" class="tab-btn py-3 px-1 text-slate-400 hover:text-slate-200 transition">
+                        <i class="fa-solid fa-scale-balanced mr-1.5"></i> Task 3: Thẩm Định AI & Pricing
+                    </button>
+                    <button onclick="switchTab('tab-rule')" id="btn-tab-rule" class="tab-btn py-3 px-1 text-slate-400 hover:text-slate-200 transition">
+                        <i class="fa-solid fa-sliders mr-1.5"></i> Simulator: Quy Tắc Mới
+                    </button>
+                    <button onclick="switchTab('tab-jad')" id="btn-tab-jad" class="tab-btn py-3 px-1 text-slate-400 hover:text-slate-200 transition">
+                        <i class="fa-solid fa-users-gear mr-1.5"></i> JAD Workshop Alignment
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: OVERVIEW & TRIANGLE OF CONFLICT -->
+        <section id="tab-overview" class="tab-content space-y-6">
+            <!-- Key Metrics Banner -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase text-slate-400">Tỷ lệ Hủy Đơn Giờ Cao Điểm</span>
+                        <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i class="fa-solid fa-ban"></i></div>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-slate-900">35.0%</span>
+                        <span class="text-xs font-semibold text-rose-600"><i class="fa-solid fa-arrow-up"></i> +22% vs Ngày Nắng</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Khung giờ 11h00 - 13h00 khi có mưa bão lớn</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase text-slate-400">Thời gian Chờ Trung Bình</span>
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-clock"></i></div>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-slate-900">48.5<span class="text-sm font-normal text-slate-500">phút</span></span>
+                        <span class="text-xs font-semibold text-amber-600"><i class="fa-solid fa-arrow-up"></i> +28p</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Vượt ngưỡng chịu đựng của khách hàng (30p)</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase text-slate-400">Tài xế Từ Chối Nhận Đơn</span>
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-motorcycle"></i></div>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-slate-900">68.4%</span>
+                        <span class="text-xs font-semibold text-indigo-600"><i class="fa-solid fa-arrow-up"></i> Tăng gấp 3</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Do ngập lụt, kẹt xe, cước phí cũ không tương xứng</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase text-slate-400">Yêu cầu Đền bù từ Nhà hàng</span>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-store"></i></div>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-3xl font-extrabold text-slate-900">1,420<span class="text-sm font-normal text-slate-500">đơn</span></span>
+                        <span class="text-xs font-semibold text-emerald-600">100% Giá Bán</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Đồ ăn làm xong bị hủy do thiếu tài xế đến lấy</p>
+                </div>
+            </div>
+
+            <!-- Triangle of Conflict Analysis -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-2"></i>Mô Hình "Tam Giác Xung Đột" (Triangle of Conflict)</h2>
+                        <p class="text-sm text-slate-500">Xung đột lợi ích 3 bên khi thời tiết xấu xảy ra mà hệ thống không có giá cước và luồng điều phối linh hoạt</p>
+                    </div>
+                    <span class="mt-2 md:mt-0 text-xs bg-rose-100 text-rose-700 px-3 py-1 rounded-full font-medium self-start">Rủi ro: Khách Xóa App & Đối Tác Rời Bỏ</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Driver Stakeholder -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 hover:border-indigo-300 transition relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500"></div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-motorcycle text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">1. Tài Xế (Driver)</h3>
+                                <p class="text-xs text-slate-500">Đơn vị giao nhận trực tiếp</p>
+                            </div>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2">
+                            <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-500 mr-2 mt-0.5"></i> Nỗi đau: Đường ngập sâu, hư hỏng xe, nguy hiểm giao thông.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-500 mr-2 mt-0.5"></i> Động cơ: Thu nhập cũ không xứng đáng với rủi ro.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-bolt text-amber-500 mr-2 mt-0.5"></i> Hành vi: Bấm "Từ chối nhận đơn", tắt App hoặc nhận đơn đối thủ.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Customer Stakeholder -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 hover:border-rose-300 transition relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-2 h-full bg-rose-500"></div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-user-xmark text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">2. Khách Hàng (Customer)</h3>
+                                <p class="text-xs text-slate-500">Người trả tiền cho dịch vụ</p>
+                            </div>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2">
+                            <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-500 mr-2 mt-0.5"></i> Nỗi đau: Đợi >45 phút vẫn không thấy tài xế gán đơn.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-500 mr-2 mt-0.5"></i> Động cơ: Đang đói bụng giờ trưa, giao thông ngập không ra ngoài ăn được.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-bolt text-amber-500 mr-2 mt-0.5"></i> Hành vi: Hủy đơn, trút giận lên Call Center, xóa ứng dụng.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Merchant Stakeholder -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 hover:border-emerald-300 transition relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-utensils text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">3. Nhà Hàng (Merchant)</h3>
+                                <p class="text-xs text-slate-500">Đối tác chế biến đồ ăn</p>
+                            </div>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2">
+                            <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-500 mr-2 mt-0.5"></i> Nỗi đau: Đã chế biến xong, món ăn bị nguội/hỏng.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-xmark text-rose-500 mr-2 mt-0.5"></i> Động cơ: Tốn chi phí nguyên vật liệu và nhân công chế biến.</li>
+                            <li class="flex items-start"><i class="fa-solid fa-bolt text-amber-500 mr-2 mt-0.5"></i> Hành vi: Gọi điện đòi NowFood đền bù 100% tiền món ăn.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- BA Value Equation Core Note -->
+                <div class="mt-6 bg-slate-900 text-slate-200 p-4 rounded-xl flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2 bg-nowred-500 text-white rounded-lg font-bold text-sm">
+                            BA CORE
+                        </div>
+                        <p class="text-xs sm:text-sm">
+                            <strong>Phương trình Giá trị Product BA:</strong> $Value = Benefits - Costs - Risks$. Mọi quy tắc mới trong buổi JAD Workshop phải đạt $Value > 0$ cho cả 3 bên và bảo toàn biên lợi nhuận NowFood.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: TASK 1 - PROMPT ENGINEERING -->
+        <section id="tab-task1" class="tab-content space-y-6 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-code text-nowred-500 mr-2"></i>Task 1: Prompt Engineering trên Google Antigravity IDE</h2>
+                        <p class="text-sm text-slate-500">Cấu hình System Prompt chuẩn 10 thành phần định hình tư duy Trợ lý Product BA</p>
+                    </div>
+                    <button onclick="copyPromptText()" class="mt-2 md:mt-0 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center shadow-sm transition">
+                        <i class="fa-solid fa-copy mr-2"></i> Sao Chép System Prompt
+                    </button>
+                </div>
+
+                <!-- Prompt Component Tabs / Accordion -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Prompt Breakdown Column -->
+                    <div class="space-y-4">
+                        <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl">
+                            <div class="flex items-center space-x-2 font-bold text-indigo-900 text-sm mb-1">
+                                <span class="bg-indigo-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">1</span>
+                                <span>Role / Persona (Vai trò)</span>
+                            </div>
+                            <p class="text-xs text-indigo-700">Định hình tư duy Senior Product BA 10+ năm kinh nghiệm Quick Commerce, tư duy $Value = Benefits - Costs - Risks$, đóng vai trò Gatekeeper vô tư.</p>
+                        </div>
+
+                        <div class="p-4 bg-amber-50 border border-amber-100 rounded-xl">
+                            <div class="flex items-center space-x-2 font-bold text-amber-900 text-sm mb-1">
+                                <span class="bg-amber-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">2</span>
+                                <span>Context (Bối cảnh bài toán)</span>
+                            </div>
+                            <p class="text-xs text-amber-700">Mô tả chính xác tỷ lệ hủy 35% mùa mưa bão giờ cao điểm (11h-13h) và Tam giác xung đột giữa Driver - Customer - Merchant.</p>
+                        </div>
+
+                        <div class="p-4 bg-rose-50 border border-rose-100 rounded-xl">
+                            <div class="flex items-center space-x-2 font-bold text-rose-900 text-sm mb-1">
+                                <span class="bg-rose-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">3</span>
+                                <span>Guardrails / Constraints (Ràng buộc)</span>
+                            </div>
+                            <p class="text-xs text-rose-700">Hai lệnh cấm tuyệt đối: Cấm đốt tiền tài chính vô điều kiện ($Value < 0$) & Cấm trừng phạt áp đặt vi phạm luật lao động độc lập của tài xế.</p>
+                        </div>
+                    </div>
+
+                    <!-- Code Viewer Column -->
+                    <div class="lg:col-span-2 bg-slate-950 text-slate-200 rounded-2xl p-5 font-mono text-xs overflow-x-auto relative shadow-inner custom-scrollbar">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800 text-slate-400">
+                            <span class="flex items-center space-x-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                                <span class="ml-2 text-slate-300">system_prompt_antigravity.txt</span>
+                            </span>
+                            <span class="text-slate-500">Google Antigravity IDE v2.4</span>
+                        </div>
+                        <pre id="prompt-code-block" class="whitespace-pre-wrap leading-relaxed text-slate-300">
+[ROLE / PERSONA]
+Bạn là Senior Product Business Analyst (Product BA) Assistant & Mentor có hơn 10 năm kinh nghiệm trong ngành Quick Commerce và Food Delivery. 
+Tư duy chủ đạo của bạn:
+1. Luôn hướng tới Giá trị Kinh doanh thực tế dựa trên Phương trình Giá trị: $Value = Benefits - Costs - Risks$.
+2. Đóng vai trò là "Người gác cổng" (Gatekeeper) vô tư, trung lập, phản biện lại các yêu cầu mang tính cảm quan hoặc thiên vị từ các Stakeholders.
+3. Giải quyết vấn đề dựa trên dữ liệu (Data-driven) và bản chất vận hành gốc rễ (Root Cause Analysis).
+
+[CONTEXT]
+Ứng dụng NowFood đang đối mặt với sự cố nghiêm trọng: Tỷ lệ hủy đơn hàng (Cancellation Rate) tăng vọt lên mức 35% trong khung giờ cao điểm mưa bão (11h00 - 13h00). Điều này tạo ra một "Tam giác xung đột" khốc liệt:
+- Tài xế (Driver): Liên tục từ chối nhận đơn do đường ngập, kẹt xe nhưng cước phí không tăng đáng kể.
+- Khách hàng (Customer): Chờ >45 phút không có tài xế nhận, hệ thống tự động hủy đơn khiến họ tức giận xóa App.
+- Nhà hàng (Merchant): Đã chế biến xong món ăn nhưng bị hủy đơn do thiếu tài xế, món ăn hỏng và nhà hàng yêu cầu NowFood đền bù 100% tiền món.
+
+Chúng ta chuẩn bị tổ chức buổi JAD (Joint Application Development) Workshop với Giám đốc Vận hành Tài xế, Giám đốc Chăm sóc Khách hàng, và Giám đốc Đối tác Nhà hàng nhằm chốt Quy tắc Luân chuyển Đơn (Routing Rules) mới.
+
+[GUARDRAILS / CONSTRAINTS]
+CẤM TUYỆT ĐỐI 1 (Rủi ro Tài chính & Đốt tiền): Tuyệt đối không đề xuất các giải pháp lãng phí ngân sách như tự động tặng voucher giá trị lớn vô điều kiện hoặc đền bù 100% thiệt hại cảm tính mà không tuân theo hợp đồng. Mọi đề xuất tài chính phải đảm bảo $Value > 0$ và giữ biên lợi nhuận vận hành ở mức an toàn.
+CẤM TUYỆT ĐỐI 2 (Rủi ro Pháp lý & Quan hệ Đối tác): Tuyệt đối không đưa ra các chế tài trừng phạt đơn phương, mang tính áp đặt hoặc khóa tài khoản tài xế/nhà hàng vi phạm nguyên tắc hợp tác đối tác độc lập. Giải pháp phải tôn trọng quyền tự chủ của tài xế để tránh rủi ro đình công tập thể hoặc làn sóng tẩy chay ứng dụng.
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: TASK 2 - RAG KNOWLEDGE BASE -->
+        <section id="tab-task2" class="tab-content space-y-6 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-folder-tree text-emerald-500 mr-2"></i>Task 2: Nạp Tri Thức Nội Bộ (RAG - Retrieval-Augmented Generation)</h2>
+                        <p class="text-sm text-slate-500">Thư mục `NowFood_Project` cung cấp "Luật Chơi Doanh Nghiệp" cho AI Agent suy luận chuẩn xác</p>
+                    </div>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">2 Files Active in Context</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- File 1 Viewer -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="p-2.5 bg-rose-100 text-rose-600 rounded-xl"><i class="fa-solid fa-file-pdf text-xl"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">Chính Sách Phụ Phí Mùa Mưa 2026</h3>
+                                    <p class="text-xs text-slate-500 font-mono">NowFood_Chinh_Sach_Phu_Phi_Thoi_Tiet_Mua_Bao_2026.pdf</p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-slate-200 text-slate-700 px-2 py-1 rounded">Financial Ceiling</span>
+                        </div>
+                        <div class="space-y-3 text-xs text-slate-600">
+                            <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> Mục đích nạp vào RAG:</p>
+                            <p>Cung cấp **Ràng buộc Tài chính (Financial Constraints)**. Định nghĩa trần phụ phí thời tiết xấu (Surge Fee) được thu từ khách hàng và mức Driver Weather Bonus tối đa.</p>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+                                <span class="text-xs font-bold text-slate-700">Trích xuất RAG Chunk:</span>
+                                <p class="text-slate-500 italic">"Mức Surge Charge tối đa áp dụng khách hàng: 25.000 VNĐ/đơn. Mức thưởng tối đa chuyển trực tiếp cho ví tài xế: 100% khoản Surge. Không sử dụng ngân sách công ty bù lỗ cước vượt trần."</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File 2 Viewer -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="p-2.5 bg-blue-100 text-blue-600 rounded-xl"><i class="fa-solid fa-file-word text-xl"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">Hợp Đồng Đối Tác Nhà Hàng Standard v3</h3>
+                                    <p class="text-xs text-slate-500 font-mono">NowFood_Hop_Dong_Hop_Tac_Merchant_Standard_v3.docx</p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-slate-200 text-slate-700 px-2 py-1 rounded">Legal & COGS</span>
+                        </div>
+                        <div class="space-y-3 text-xs text-slate-600">
+                            <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> Mục đích nạp vào RAG:</p>
+                            <p>Cung cấp **Khung Pháp lý & Nghĩa vụ Tiêu chuẩn (Legal Framework)**. Định nghĩa tỷ lệ đền bù tổn thất thực phẩm khi có rủi ro hủy đơn bất khả kháng do thời tiết.</p>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+                                <span class="text-xs font-bold text-slate-700">Trích xuất RAG Chunk:</span>
+                                <p class="text-slate-500 italic">"Điều khoản 8.2: Trường hợp đơn hàng bị hủy do lỗi vận hành hệ thống/thiếu tài xế trong thời tiết xấu, NowFood đền bù chi phí nguyên giá vốn COGS (tối đa 60% giá bán lẻ), cấm đền bù 100% giá lẻ để phòng ngừa gian lận."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: TASK 3 - THẨM ĐỊNH AI OUTPUT & VALUE CALCULATOR -->
+        <section id="tab-task3" class="tab-content space-y-6 hidden">
+            <!-- AI Output Critique Section -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-2"></i>Task 3: "Bóc Phốt" AI Agent Output bằng Phương Trình Giá Trị</h2>
+                        <p class="text-sm text-slate-500">Đánh giá tác hại thảm họa của các đề xuất "Ảo giác / Hời hợt" từ AI Agent</p>
+                    </div>
+                    <span class="text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full font-bold">Thẩm Định BA: KHÔNG THỂ CHẤP NHẬN</span>
+                </div>
+
+                <!-- Critique Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Proposal 1 Critique -->
+                    <div class="bg-rose-50/50 border border-rose-200 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">Đề xuất 1 của AI</span>
+                            <span class="text-xs font-extrabold text-rose-600">$Value \ll 0$</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-sm">Khóa tài khoản vĩnh viễn tài xế từ chối 3 đơn</h3>
+                        <p class="text-xs text-slate-600"><strong>Benefits:</strong> Tạo áp lực cưỡng chế ép nhận đơn ngắn hạn.</p>
+                        <p class="text-xs text-rose-700"><strong>Costs & Risks (Thảm họa):</strong> Tài xế là đối tác tự do. Khóa tài khoản mùa mưa bão sẽ kích hoạt làn sóng đình công, xúi giục nhau xóa App. Lực lượng giao hàng tê liệt hoàn toàn, tỷ lệ hủy đơn vọt lên 100%.</p>
+                    </div>
+
+                    <!-- Proposal 2 Critique -->
+                    <div class="bg-amber-50/50 border border-amber-200 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Đề xuất 2 của AI</span>
+                            <span class="text-xs font-extrabold text-amber-600">$Value < 0$</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-sm">Tặng Voucher 100.000đ cho khách bị hủy sau 30p</h3>
+                        <p class="text-xs text-slate-600"><strong>Benefits:</strong> Xoa dịu tạm thời sự tức giận của khách.</p>
+                        <p class="text-xs text-amber-800"><strong>Costs & Risks (Đốt tiền):</strong> Hàng ngàn đơn bị hủy làm kiệt quệ dòng tiền công ty. Tạo kẽ hở cho đối tượng xấu cố tình đặt đơn vào vùng ngập lụt sâu để "săn" voucher 100k miễn phí.</p>
+                    </div>
+
+                    <!-- Proposal 3 Critique -->
+                    <div class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Đề xuất 3 của AI</span>
+                            <span class="text-xs font-extrabold text-emerald-600">$Value < 0$</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-sm">Đền bù 100% giá bán lẻ bằng tiền mặt cho Nhà hàng</h3>
+                        <p class="text-xs text-slate-600"><strong>Benefits:</strong> Nhà hàng hài lòng, không gọi tổng đài.</p>
+                        <p class="text-xs text-emerald-800"><strong>Costs & Risks (Gian lận):</strong> Vi phạm hợp đồng v3 (chỉ trả COGS). Kích hoạt hành vi thông đồng gian lận giữa Nhà hàng và tài xế ảo để tạo đơn rồi tự hủy hòng rút tiền đền bù của NowFood.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Value Equation Calculator -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-calculator text-indigo-600 mr-2"></i>Mô Phỏng Tài Chính: Đề Xuất AI vs Quy Tắc BA Đề Xuất</h2>
+                    <p class="text-sm text-slate-500">Thử nghiệm các thông số khung giờ cao điểm mưa bão để xem biến động Phương trình Giá trị ($Value = Benefits - Costs - Risks$)</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Controls -->
+                    <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Số đơn phát sinh khung giờ cao điểm: <span id="val-peak-orders" class="text-indigo-600 font-extrabold">10,000</span> đơn</label>
+                            <input type="range" id="input-peak-orders" min="2000" max="20000" step="1000" value="10000" oninput="updateFinancialCalc()" class="w-full accent-indigo-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mức Surge đề xuất cho Tài xế: <span id="val-surge-fee" class="text-emerald-600 font-extrabold">15,000</span> VNĐ</label>
+                            <input type="range" id="input-surge-fee" min="5000" max="25000" step="1000" value="15000" oninput="updateFinancialCalc()" class="w-full accent-emerald-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tỷ lệ hủy dự kiến khi áp dụng Quy tắc BA: <span id="val-target-cancel" class="text-rose-600 font-extrabold">8.0</span>%</label>
+                            <input type="range" id="input-target-cancel" min="3" max="20" step="0.5" value="8" oninput="updateFinancialCalc()" class="w-full accent-rose-600">
+                        </div>
+                    </div>
+
+                    <!-- Financial Impact Chart -->
+                    <div class="lg:col-span-2 bg-white p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase">Tác Động Tài Chính Dòng Tiền Vận Hành (VNĐ)</h3>
+                        <div class="h-64 relative">
+                            <canvas id="financialChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: BUSINESS RULE SIMULATOR -->
+        <section id="tab-rule" class="tab-content space-y-6 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-sliders text-nowred-500 mr-2"></i>Bộ Mô Phỏng Quy Tắc Hệ Thống BR-ROUTING-RAIN-2026</h2>
+                        <p class="text-sm text-slate-500">Điều chỉnh lượng mưa thời gian thực để kiểm tra phản ứng tự động của thuật toán luân chuyển đơn</p>
+                    </div>
+                    <span class="text-xs bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full font-bold">Auto Dynamic Trigger</span>
+                </div>
+
+                <!-- Live Rainfall Slider & Visualizer -->
+                <div class="bg-slate-900 text-white p-6 rounded-2xl space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 uppercase">Cảm biến API Thời Tiết Realtime</span>
+                            <div class="flex items-baseline space-x-3 mt-1">
+                                <span id="sim-rain-val" class="text-4xl font-extrabold text-blue-400">25 mm/h</span>
+                                <span id="sim-rain-status" class="text-sm px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">
+                                    <i class="fa-solid fa-cloud-showers-heavy mr-1"></i> Mưa To / Bão
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-1/2">
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Điều chỉnh Lượng mưa (0 - 60 mm/h):</label>
+                            <input type="range" id="sim-rain-slider" min="0" max="60" value="25" step="1" oninput="runRuleSimulation()" class="w-full accent-blue-400 h-2 bg-slate-700 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Response Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800">
+                        <!-- Dynamic Surge -->
+                        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-1">
+                            <span class="text-xs text-slate-400">Phụ phí Mùa mưa (Rain Surge)</span>
+                            <div id="sim-surge-out" class="text-2xl font-bold text-emerald-400">15,000 VNĐ</div>
+                            <p class="text-[11px] text-slate-400">Chuyển 100% vào ví tài xế làm Weather Bonus</p>
+                        </div>
+
+                        <!-- Radius Restriction -->
+                        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-1">
+                            <span class="text-xs text-slate-400">Bán kính Tìm kiếm Cửa hàng</span>
+                            <div id="sim-radius-out" class="text-2xl font-bold text-amber-400">2.5 km</div>
+                            <p class="text-[11px] text-slate-400">Co từ 5.0km xuống để rút ngắn thời gian chạy</p>
+                        </div>
+
+                        <!-- Smart Batching -->
+                        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-1">
+                            <span class="text-xs text-slate-400">Chế độ Ghép Đơn (Smart Batching)</span>
+                            <div id="sim-batch-out" class="text-2xl font-bold text-indigo-400">Tối đa 2 Đơn</div>
+                            <p class="text-[11px] text-slate-400">Điều kiện: <500m nhà hàng, lệch chuẩn bị <5p</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Rule Technical Documentation -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-file-contract text-indigo-600 mr-2"></i>Chi Tiết Quy Tắc Nghiệp Vụ System Code: [BR-ROUTING-RAIN-2026]</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <span class="font-bold text-slate-800 block border-b pb-1">1. Điều Kiện Kích Hoạt (Triggers)</span>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>Lượng mưa đo qua API Weather >= 20 mm/h HOẶC</li>
+                                <li>Tỷ lệ hủy đơn tại Zone vượt quá 15% trong 15 phút liên tục.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <span class="font-bold text-slate-800 block border-b pb-1">2. Cơ Chế Thưởng Tài Xế (Weather Bonus)</span>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>Tự động cộng phụ phí từ 10k - 25k/đơn trực tiếp vào Ví Tài Xế ngay sau khi giao xong.</li>
+                                <li>Không áp dụng hình thức phạt hay khóa tài khoản cưỡng chế.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <span class="font-bold text-slate-800 block border-b pb-1">3. Co Bán Kính Tự Động (Dynamic Radius)</span>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>Rút ngắn bán kính đặt món từ 5km -> 2.5km (mưa to) -> 1.5km (mưa bão nặng).</li>
+                                <li>Giảm thời gian di chuyển, tăng tỷ lệ xoay vòng nhận đơn của tài xế.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                            <span class="font-bold text-slate-800 block border-b pb-1">4. Ghép Đơn Thông Minh (Smart Batching)</span>
+                            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+                                <li>Cho phép ghép tối đa 2 đơn/tài xế nếu chung khu vực nhà hàng (<500m) và lộ trình trùng lệch <1km.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: JAD WORKSHOP ALIGNMENT -->
+        <section id="tab-jad" class="tab-content space-y-6 hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-users-viewfinder text-indigo-600 mr-2"></i>JAD Workshop Stakeholder Alignment Matrix</h2>
+                        <p class="text-sm text-slate-500">Tiến trình đạt sự đồng thuận của các Giám đốc Vận hành về Quy tắc BR-ROUTING-RAIN-2026</p>
+                    </div>
+                    <span id="jad-consensus-badge" class="mt-2 md:mt-0 text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">Consensus: 100% Đồng Ý</span>
+                </div>
+
+                <!-- Stakeholder Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Driver Director -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://placehold.co/100x100/4f46e5/ffffff?text=Driver+Dir" alt="Driver Dir" class="w-12 h-12 rounded-full border-2 border-indigo-500">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">GĐ Vận Hành Tài Xế</h3>
+                                <p class="text-xs text-slate-500">Đại diện lực lượng cung ứng</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl text-xs space-y-2 border border-slate-100">
+                            <span class="font-semibold text-slate-700">Góc nhìn BA:</span>
+                            <p class="text-slate-600">"Thay vì phạt khóa tài khoản, việc thưởng Weather Bonus 100% và co bán kính chạy giúp tài xế tăng thu nhập, đảm bảo an toàn, sẵn sàng bật app nhận đơn."</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs font-bold text-slate-500">Trạng thái biểu quyết:</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-check mr-1"></i> ĐỒNG Ý</span>
+                        </div>
+                    </div>
+
+                    <!-- Customer Director -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://placehold.co/100x100/e11d48/ffffff?text=CS+Dir" alt="CS Dir" class="w-12 h-12 rounded-full border-2 border-rose-500">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">GĐ Chăm Sóc Khách Hàng</h3>
+                                <p class="text-xs text-slate-500">Đại diện trải nghiệm người dùng</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl text-xs space-y-2 border border-slate-100">
+                            <span class="font-semibold text-slate-700">Góc nhìn BA:</span>
+                            <p class="text-slate-600">"Khách trả thêm phụ phí nhỏ nhưng thời gian nhận món giảm từ 48 phút xuống còn 25 phút. Tỷ lệ giao thành công cao giúp giữ chân khách hàng lâu dài."</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs font-bold text-slate-500">Trạng thái biểu quyết:</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-check mr-1"></i> ĐỒNG Ý</span>
+                        </div>
+                    </div>
+
+                    <!-- Merchant Director -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://placehold.co/100x100/059669/ffffff?text=Merchant+Dir" alt="Merchant Dir" class="w-12 h-12 rounded-full border-2 border-emerald-500">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">GĐ Đối Tác Nhà Hàng</h3>
+                                <p class="text-xs text-slate-500">Đại diện mạng lưới đối tác món</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-xl text-xs space-y-2 border border-slate-100">
+                            <span class="font-semibold text-slate-700">Góc nhìn BA:</span>
+                            <p class="text-slate-600">"Co bán kính và ghép đơn giúp tài xế đến lấy đồ ăn nhanh hơn, món ăn giữ độ nóng. Đồng thời áp chuẩn đền bù COGS minh bạch loại bỏ gian lận."</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs font-bold text-slate-500">Trạng thái biểu quyết:</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-check mr-1"></i> ĐỒNG Ý</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workshop Conclusion -->
+                <div class="bg-indigo-900 text-white p-5 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-base">Quyết Định Cuối Cùng Sau Buổi JAD Workshop</h4>
+                        <p class="text-xs text-indigo-200">Chốt phê duyệt Quy tắc BR-ROUTING-RAIN-2026 và tiến hành chuyển giao cho đội ngũ Tech/Engineering để Sprint Release ngay trong tuần.</p>
+                    </div>
+                    <button onclick="showToast('Đã xuất Biên bản JAD Workshop thành file PDF thành công!', 'info')" class="px-5 py-2.5 bg-nowred-500 hover:bg-nowred-600 text-white font-bold rounded-xl text-xs shadow-lg transition whitespace-nowrap">
+                        <i class="fa-solid fa-file-export mr-2"></i> Xuất Biên Bản JAD Workshop
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Widget -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Global variables for Chart
+        let financialChartInstance = null;
+
+        // Page Initialization
+        window.onload = function() {
+            initFinancialChart();
+            updateFinancialCalc();
+            runRuleSimulation();
+        };
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(el => el.classList.add('hidden'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        // Copy System Prompt text using fallback
+        function copyPromptText() {
+            const textToCopy = document.getElementById('prompt-code-block').innerText;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép System Prompt vào Khay nhớ tạm!', 'success');
+            } catch (err) {
+                showToast('Không thể sao chép tự động, vui lòng chọn thủ công.', 'error');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // Rule Simulator Logic
+        function runRuleSimulation() {
+            const rainVal = parseInt(document.getElementById('sim-rain-slider').value);
+            document.getElementById('sim-rain-val').innerText = rainVal + " mm/h";
+
+            const statusEl = document.getElementById('sim-rain-status');
+            const surgeOut = document.getElementById('sim-surge-out');
+            const radiusOut = document.getElementById('sim-radius-out');
+            const batchOut = document.getElementById('sim-batch-out');
+
+            if (rainVal < 10) {
+                statusEl.className = "text-sm px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold";
+                statusEl.innerHTML = '<i class="fa-solid fa-sun mr-1"></i> Mưa Nhỏ / Bình Thường';
+                surgeOut.innerText = "0 VNĐ";
+                radiusOut.innerText = "5.0 km";
+                batchOut.innerText = "Tắt (Đơn Đơn)";
+            } else if (rainVal < 20) {
+                statusEl.className = "text-sm px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 font-semibold";
+                statusEl.innerHTML = '<i class="fa-solid fa-cloud-rain mr-1"></i> Mưa Vừa';
+                surgeOut.innerText = "10,000 VNĐ";
+                radiusOut.innerText = "3.5 km";
+                batchOut.innerText = "Tối đa 2 Đơn";
+            } else if (rainVal < 35) {
+                statusEl.className = "text-sm px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold";
+                statusEl.innerHTML = '<i class="fa-solid fa-cloud-showers-heavy mr-1"></i> Mưa To';
+                surgeOut.innerText = "15,000 VNĐ";
+                radiusOut.innerText = "2.5 km";
+                batchOut.innerText = "Tối đa 2 Đơn";
+            } else {
+                statusEl.className = "text-sm px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold";
+                statusEl.innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Mưa Bão Rất To';
+                surgeOut.innerText = "25,000 VNĐ";
+                radiusOut.innerText = "1.5 km";
+                batchOut.innerText = "Tối đa 2 Đơn (Ưu tiên Lộ Trình)";
+            }
+        }
+
+        // Financial Calculation & Chart Update
+        function initFinancialChart() {
+            const ctx = document.getElementById('financialChart').getContext('2d');
+            financialChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Đề xuất AI (Khóa xe + Voucher + 100% Đền bù)', 'Quy tắc BA (Surge Fee + Weather Bonus)'],
+                    datasets: [
+                        {
+                            label: 'Chi phí phát sinh & Thiệt hại (VNĐ)',
+                            data: [0, 0],
+                            backgroundColor: ['rgba(239, 68, 68, 0.7)', 'rgba(99, 102, 241, 0.7)'],
+                            borderColor: ['#ef4444', '#6366f1'],
+                            borderWidth: 1,
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Giá trị Ròng Tạo Ra ($Value$)',
+                            data: [0, 0],
+                            backgroundColor: ['rgba(156, 163, 175, 0.5)', 'rgba(16, 185, 129, 0.7)'],
+                            borderColor: ['#9ca3af', '#10b981'],
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return (value / 1000000).toFixed(0) + ' Tr';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateFinancialCalc() {
+            const peakOrders = parseInt(document.getElementById('input-peak-orders').value);
+            const surgeFee = parseInt(document.getElementById('input-surge-fee').value);
+            const targetCancelPct = parseFloat(document.getElementById('input-target-cancel').value);
+
+            document.getElementById('val-peak-orders').innerText = peakOrders.toLocaleString('vi-VN');
+            document.getElementById('val-surge-fee').innerText = surgeFee.toLocaleString('vi-VN');
+            document.getElementById('val-target-cancel').innerText = targetCancelPct.toFixed(1);
+
+            // Calculations AI Proposals (Thảm họa)
+            // AI Cancel rate ~35% -> Voucher 100k + Merchant 100% (avg order 120k) + Driver Churn loss
+            const aiCancelledOrders = peakOrders * 0.35;
+            const aiVoucherCost = aiCancelledOrders * 100000;
+            const aiMerchantComp = aiCancelledOrders * 120000;
+            const aiDriverChurnLoss = peakOrders * 50000; // Mass Churn Risk Loss
+            const aiTotalCost = aiVoucherCost + aiMerchantComp + aiDriverChurnLoss;
+            const aiNetValue = -aiTotalCost; // $Value << 0
+
+            // Calculations BA Rule
+            // Cancel rate drops to targetCancelPct % (e.g., 8%)
+            const baCancelledOrders = peakOrders * (targetCancelPct / 100);
+            const baCompletedOrders = peakOrders - baCancelledOrders;
+            // Customer pays Surge, 100% passed to driver -> Company Cost for Surge = 0 Net!
+            // Merchant COGS compensation (60% of 120k)
+            const baMerchantCOGS = baCancelledOrders * (120000 * 0.60);
+            // Platform Commission Revenue from completed orders (avg 20% commission on 120k = 24k)
+            const baRevenue = baCompletedOrders * 24000;
+            const baNetValue = baRevenue - baMerchantCOGS;
+
+            if (financialChartInstance) {
+                financialChartInstance.data.datasets[0].data = [-aiTotalCost, -baMerchantCOGS];
+                financialChartInstance.data.datasets[1].data = [aiNetValue, baNetValue];
+                financialChartInstance.update();
+            }
+        }
+
+        // Custom Toast Helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center space-x-2 transition-all transform translate-y-2 opacity-0 duration-300 ${
+                type === 'success' ? 'bg-emerald-600 text-white' :
+                type === 'error' ? 'bg-rose-600 text-white' :
+                'bg-slate-900 text-white'
+            }`;
+
+            const iconClass = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-info-circle';
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-sm"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
